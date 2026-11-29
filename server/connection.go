@@ -63,8 +63,8 @@ func HandleConnection(conn net.Conn, wg *sync.WaitGroup, s *storage.Store) {
 		// 	executer.TTL(conn, s, cmd)
 		case "PERSIST":
 			executer.Persist(conn, s, cmd)
-		// case "RENAME":
-		// 	executer.Rename(conn, s, cmd)
+		case "RENAME":
+			executer.Rename(conn, s, cmd)
 		// case "TYPE":
 		// 	executer.Type(conn, s, cmd)
 

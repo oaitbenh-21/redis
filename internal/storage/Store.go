@@ -74,6 +74,18 @@ func (s *Store) Delete(key string) bool {
 	return ok
 }
 
+func (s *Store) Rename(key string, newKey string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	value, ok := s.data[key]
+	s.data[newKey] = value
+	if ok {
+		delete(s.data, key)
+	}
+	return ok
+}
+
 func (s *Store) Exists(key string) bool {
 	_, ok := s.Get(key)
 	return ok

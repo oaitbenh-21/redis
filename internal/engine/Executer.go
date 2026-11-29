@@ -150,3 +150,12 @@ func (e *CommandExecutor) Strlen(conn net.Conn, s *storage.Store, cmd Command) {
 		MessageWriter(conn, length)
 	}
 }
+
+func (e *CommandExecutor) Rename(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 2 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'rename' command")
+	} else {
+		ok := s.Rename(cmd.Args[0], cmd.Args[0])
+		ResponseWriter(conn, ok)
+	}
+}
