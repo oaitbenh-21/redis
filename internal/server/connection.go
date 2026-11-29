@@ -5,8 +5,10 @@ import (
 	"redis/internal/engine"
 	"redis/internal/storage"
 	"redis/resp"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 func HandleConnection(conn net.Conn, wg *sync.WaitGroup, s *storage.Store) {
@@ -24,8 +26,34 @@ func HandleConnection(conn net.Conn, wg *sync.WaitGroup, s *storage.Store) {
 		case "PING":
 			conn.Write([]byte(resp.SimpleString("PONG")))
 		case "SET":
-			s.Set(cmd.Args[0], cmd.Args[1])
+			key := cmd.Args[0]
+			value := cmd.Args[1]
+
+			if len(cmd.Args) >= 4 {
+				option := strings.ToUpper(cmd.Args[2])
+				duration, err := strconv.Atoi(cmd.Args[3])
+
+				if err != nil || duration <= 0 {
+					conn.Write([]byte(resp.Error("ERR invalid expire time")))
+					break
+				}
+
+				switch option {
+				case "EX":
+					s.SetWithTTL(key, value, time.Duration(duration)*time.Second)
+
+				case "PX":
+					s.SetWithTTL(key, value, time.Duration(duration)*time.Millisecond)
+
+				default:
+					conn.Write([]byte(resp.Error("ERR syntax error")))
+				}
+			} else {
+				s.Set(key, value)
+			}
+
 			conn.Write([]byte(resp.SimpleString("OK")))
+
 		case "GET":
 			value, _ := s.Get(cmd.Args[0])
 			conn.Write([]byte(resp.SimpleString(value)))

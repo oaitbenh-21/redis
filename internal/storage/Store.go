@@ -1,15 +1,24 @@
 package storage
 
-import "sync"
+import (
+	"sync"
+	"time"
+)
 
 type Store struct {
 	mu   sync.RWMutex
-	data map[string]string
+	data map[string]TTLValue
+}
+
+type TTLValue struct {
+	Value  string
+	TTL    time.Time
+	HasTTL bool
 }
 
 func NewStore() *Store {
 	return &Store{
-		data: make(map[string]string),
+		data: make(map[string]TTLValue),
 	}
 }
 
@@ -17,28 +26,54 @@ func (s *Store) Set(key, value string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	s.data[key] = value
+	s.data[key] = TTLValue{
+		Value: value,
+	}
+}
+
+func (s *Store) SetWithTTL(key, value string, duration time.Duration) {
+	ExpirationTime := time.Now().Add(duration)
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.data[key] = TTLValue{
+		Value:  value,
+		TTL:    ExpirationTime,
+		HasTTL: true,
+	}
 }
 
 func (s *Store) Get(key string) (string, bool) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	Value, ok := s.data[key]
-	return Value, ok
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
+	item, ok := s.data[key]
+	if !ok {
+		return "", false
+	}
+
+	if item.HasTTL && time.Now().After(item.TTL) {
+		delete(s.data, key)
+		return "", false
+	}
+
+	return item.Value, true
 }
 
 func (s *Store) Delete(key string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	delete(s.data, key)
+
 	_, ok := s.data[key]
-	return !ok
+	if ok {
+		delete(s.data, key)
+	}
+
+	return ok
 }
 
 func (s *Store) Exists(key string) bool {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	_, ok := s.data[key]
+	_, ok := s.Get(key)
 	return ok
 }
