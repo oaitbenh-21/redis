@@ -77,3 +77,29 @@ func (s *Store) Exists(key string) bool {
 	_, ok := s.Get(key)
 	return ok
 }
+
+func (s *Store) Persist(key string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	item, ok := s.data[key]
+	if !ok {
+		return false
+	}
+
+	if !item.HasTTL {
+		return false
+	}
+
+	if !time.Now().Before(item.TTL) {
+		delete(s.data, key)
+		return false
+	}
+
+	item.HasTTL = false
+	item.TTL = time.Time{}
+
+	s.data[key] = item
+
+	return true
+}
