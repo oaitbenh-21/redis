@@ -134,24 +134,24 @@ func (s *Store) Expire(key string, Expiration int) bool {
 	return true
 }
 
-func (s *Store) Increment(key string) bool {
+func (s *Store) Increment(key string, number int) bool {
 	value, ok := s.Get(key)
 	IntValue, err := strconv.Atoi(value)
 	if err != nil {
 		return false
 	}
-	IntValue++
+	IntValue += number
 	s.Set(key, strconv.Itoa(IntValue))
 	return ok
 }
 
-func (s *Store) Decrement(key string) bool {
+func (s *Store) Decrement(key string, number int) bool {
 	value, ok := s.Get(key)
 	IntValue, err := strconv.Atoi(value)
 	if err != nil {
 		return false
 	}
-	IntValue--
+	IntValue -= number
 	s.Set(key, strconv.Itoa(IntValue))
 	return ok
 }

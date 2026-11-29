@@ -73,10 +73,10 @@ func HandleConnection(conn net.Conn, wg *sync.WaitGroup, s *storage.Store) {
 			executer.Incr(conn, s, cmd)
 		case "DECR":
 			executer.Decr(conn, s, cmd)
-		// case "INCRBY":
-		// 	executer.IncrBy(conn, s, cmd)
-		// case "DECRBY":
-		// 	executer.DecrBy(conn, s, cmd)
+		case "INCRBY":
+			executer.IncrBy(conn, s, cmd)
+		case "DECRBY":
+			executer.DecrBy(conn, s, cmd)
 
 		// Multiple Key Operations
 		// case "MSET":
