@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"strconv"
 	"sync"
 	"time"
 )
@@ -102,4 +103,26 @@ func (s *Store) Persist(key string) bool {
 	s.data[key] = item
 
 	return true
+}
+
+func (s *Store) Increment(key string) bool {
+	value, ok := s.Get(key)
+	IntValue, err := strconv.Atoi(value)
+	if err != nil {
+		return false
+	}
+	IntValue++
+	s.Set(key, strconv.Itoa(IntValue))
+	return ok
+}
+
+func (s *Store) Decrement(key string) bool {
+	value, ok := s.Get(key)
+	IntValue, err := strconv.Atoi(value)
+	if err != nil {
+		return false
+	}
+	IntValue--
+	s.Set(key, strconv.Itoa(IntValue))
+	return ok
 }

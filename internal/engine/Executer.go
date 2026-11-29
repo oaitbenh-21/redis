@@ -90,3 +90,21 @@ func (e *CommandExecutor) Persist(conn net.Conn, s *storage.Store, cmd Command) 
 		ResponseWriter(conn, ok)
 	}
 }
+
+func (e *CommandExecutor) Incr(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'persist' command")
+	} else {
+		ok := s.Increment(cmd.Args[0])
+		ResponseWriter(conn, ok)
+	}
+}
+
+func (e *CommandExecutor) Decr(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'incr' command")
+	} else {
+		ok := s.Decrement(cmd.Args[0])
+		ResponseWriter(conn, ok)
+	}
+}

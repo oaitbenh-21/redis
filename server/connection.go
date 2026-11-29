@@ -47,6 +47,10 @@ func HandleConnection(conn net.Conn, wg *sync.WaitGroup, s *storage.Store) {
 			executer.Delete(conn, s, cmd)
 		case "PERSIST":
 			executer.Persist(conn, s, cmd)
+		case "INCR":
+			executer.Incr(conn, s, cmd)
+		case "DECR":
+			executer.Decr(conn, s, cmd)
 		default:
 			engine.ErrorWriter(conn, fmt.Sprintf(
 				"ERR unknown command '%s'",
