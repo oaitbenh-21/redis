@@ -19,6 +19,7 @@ func (e *CommandExecutor) Ping(conn net.Conn, cmd Command) {
 	}
 }
 
+// _____________________________________________________________BASIC STRING OPERATION__________________________________________________________
 func (e *CommandExecutor) Set(conn net.Conn, s *storage.Store, cmd Command) {
 	ArgsLength := len(cmd.Args)
 	if ArgsLength < 2 || ArgsLength > 4 {
@@ -82,6 +83,16 @@ func (e *CommandExecutor) Delete(conn net.Conn, s *storage.Store, cmd Command) {
 	}
 }
 
+func (e *CommandExecutor) Exists(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'exists' command")
+	} else {
+		ok := s.Exists(cmd.Args[0])
+		ResponseWriter(conn, ok)
+	}
+}
+
+// ____________________________________________________________________TIME OPERATION__________________________________________________________
 func (e *CommandExecutor) Persist(conn net.Conn, s *storage.Store, cmd Command) {
 	if len(cmd.Args) != 1 {
 		ErrorWriter(conn, "ERR wrong number of arguments for 'persist' command")
@@ -91,9 +102,22 @@ func (e *CommandExecutor) Persist(conn net.Conn, s *storage.Store, cmd Command) 
 	}
 }
 
+func (e *CommandExecutor) Expire(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 2 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'expire' command")
+	} else {
+		ExpirationTime, err := strconv.Atoi(cmd.Args[1])
+		if err != nil {
+			ErrorWriter(conn, "ERR wrong argument for 'expire' command")
+		}
+		ok := s.Expire(cmd.Args[0], ExpirationTime)
+		ResponseWriter(conn, ok)
+	}
+}
+
 func (e *CommandExecutor) Incr(conn net.Conn, s *storage.Store, cmd Command) {
 	if len(cmd.Args) != 1 {
-		ErrorWriter(conn, "ERR wrong number of arguments for 'persist' command")
+		ErrorWriter(conn, "ERR wrong number of arguments for 'incr' command")
 	} else {
 		ok := s.Increment(cmd.Args[0])
 		ResponseWriter(conn, ok)
@@ -102,9 +126,27 @@ func (e *CommandExecutor) Incr(conn net.Conn, s *storage.Store, cmd Command) {
 
 func (e *CommandExecutor) Decr(conn net.Conn, s *storage.Store, cmd Command) {
 	if len(cmd.Args) != 1 {
-		ErrorWriter(conn, "ERR wrong number of arguments for 'incr' command")
+		ErrorWriter(conn, "ERR wrong number of arguments for 'decr' command")
 	} else {
 		ok := s.Decrement(cmd.Args[0])
 		ResponseWriter(conn, ok)
+	}
+}
+
+func (e *CommandExecutor) Append(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 2 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'append' command")
+	} else {
+		ok := s.Append(cmd.Args[0], cmd.Args[1])
+		ResponseWriter(conn, ok)
+	}
+}
+
+func (e *CommandExecutor) Strlen(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'append' command")
+	} else {
+		length := s.Strlen(cmd.Args[0])
+		MessageWriter(conn, length)
 	}
 }

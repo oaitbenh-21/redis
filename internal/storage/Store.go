@@ -105,6 +105,23 @@ func (s *Store) Persist(key string) bool {
 	return true
 }
 
+func (s *Store) Expire(key string, Expiration int) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	item, ok := s.data[key]
+	if !ok {
+		return false
+	}
+
+	item.HasTTL = true
+	item.TTL = time.Now().Add(time.Duration(Expiration) * time.Second)
+
+	s.data[key] = item
+
+	return true
+}
+
 func (s *Store) Increment(key string) bool {
 	value, ok := s.Get(key)
 	IntValue, err := strconv.Atoi(value)
@@ -125,4 +142,15 @@ func (s *Store) Decrement(key string) bool {
 	IntValue--
 	s.Set(key, strconv.Itoa(IntValue))
 	return ok
+}
+
+func (s *Store) Append(key string, value string) bool {
+	OldValue, ok := s.Get(key)
+	s.Set(key, OldValue+value)
+	return ok
+}
+
+func (s *Store) Strlen(key string) string {
+	value, _ := s.Get(key)
+	return strconv.Itoa(len(value))
 }
