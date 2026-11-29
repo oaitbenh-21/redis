@@ -3,8 +3,8 @@ package main
 import (
 	"fmt"
 	"net"
-	"redis/internal/server"
 	"redis/internal/storage"
+	"redis/server"
 	"sync"
 )
 
@@ -22,6 +22,5 @@ func main() {
 			wg.Add(1)
 			go server.HandleConnection(connection, &wg, s)
 		}
-
 	}
 }

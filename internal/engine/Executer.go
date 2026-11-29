@@ -1,5 +1,92 @@
 package engine
 
-func Executer() {
-	
+import (
+	"net"
+	"redis/internal/storage"
+	"redis/resp"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type CommandExecutor struct{}
+
+func (e *CommandExecutor) Ping(conn net.Conn, cmd Command) {
+	if len(cmd.Args) > 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'ping' command")
+	} else {
+		MessageWriter(conn, "PONG")
+	}
+}
+
+func (e *CommandExecutor) Set(conn net.Conn, s *storage.Store, cmd Command) {
+	ArgsLength := len(cmd.Args)
+	if ArgsLength < 2 || ArgsLength > 4 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'set' command")
+	} else {
+		key := cmd.Args[0]
+		value := cmd.Args[1]
+
+		if len(cmd.Args) == 2 {
+			s.Set(key, value)
+			conn.Write([]byte(resp.SimpleString("OK")))
+		} else if len(cmd.Args) != 4 {
+			ErrorWriter(conn, "ERR syntax error")
+		} else {
+
+			option := strings.ToUpper(cmd.Args[2])
+			duration, err := strconv.Atoi(cmd.Args[3])
+
+			if err != nil || duration <= 0 {
+				ErrorWriter(conn, "ERR invalid expire time in 'set' command")
+			} else {
+
+				switch option {
+				case "EX":
+					s.SetWithTTL(key, value, time.Duration(duration)*time.Second)
+
+				case "PX":
+					s.SetWithTTL(key, value, time.Duration(duration)*time.Millisecond)
+
+				default:
+					ErrorWriter(conn, "ERR syntax error")
+				}
+
+				MessageWriter(conn, "OK")
+			}
+		}
+	}
+}
+
+func (e *CommandExecutor) Get(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'get' command")
+	} else {
+
+		value, exists := s.Get(cmd.Args[0])
+		if exists {
+			MessageWriter(conn, value)
+		} else {
+			conn.Write([]byte(resp.BulkString("")))
+		}
+
+	}
+}
+
+func (e *CommandExecutor) Delete(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'del' command")
+	} else {
+		ok := s.Delete(cmd.Args[0])
+		ResponseWriter(conn, ok)
+	}
+}
+
+func (e *CommandExecutor) Persist(conn net.Conn, s *storage.Store, cmd Command) {
+	if len(cmd.Args) != 1 {
+		ErrorWriter(conn, "ERR wrong number of arguments for 'persist' command")
+	} else {
+		ok := s.Persist(cmd.Args[0])
+		ResponseWriter(conn, ok)
+	}
 }
