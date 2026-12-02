@@ -18,7 +18,7 @@ func Integer(value int64) []byte {
 }
 
 func BulkString(value string) []byte {
-	return []byte(fmt.Sprintf("$%d\r\n%s\r\n", len([]byte(value)), value))
+	return fmt.Appendf(nil, "$%d\r\n%s\r\n", len([]byte(value)), value)
 }
 
 func Null() []byte {
