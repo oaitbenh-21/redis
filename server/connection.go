@@ -79,10 +79,10 @@ func HandleConnection(conn net.Conn, wg *sync.WaitGroup, s *storage.Store) {
 			executer.DecrBy(conn, s, cmd)
 
 		// Multiple Key Operations
-		// case "MSET":
-		// 	executer.MSet(conn, s, cmd)
-		// case "MGET":
-		// 	executer.MGet(conn, s, cmd)
+		case "MSET":
+			executer.MSet(conn, s, cmd)
+		case "MGET":
+			executer.MGet(conn, s, cmd)
 		// case "MSETNX":
 		// 	executer.MSetNX(conn, s, cmd)
 		// case "SETNX":
