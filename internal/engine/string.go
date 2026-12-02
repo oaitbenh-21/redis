@@ -61,7 +61,7 @@ func (e *CommandExecutor) Get(conn net.Conn, s *storage.Store, cmd Command) {
 	Value, Exists := s.Get(cmd.Args[0])
 
 	if !Exists {
-		MessageWriter(conn, "$-1\r\n")
+		MessageWriter(conn, "$-1")
 		return
 	}
 
@@ -104,7 +104,7 @@ func (e *CommandExecutor) MGet(conn net.Conn, s *storage.Store, cmd Command) {
 			continue
 		}
 
-		Response.WriteString(fmt.Sprintf("$%d\r\n%s\r\n", len(Value), Value))
+		Response.WriteString(fmt.Sprintf("$%d\r\n%s", len(Value), Value))
 	}
 
 	MessageWriter(conn, Response.String())
